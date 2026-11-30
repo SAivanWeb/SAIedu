@@ -239,6 +239,11 @@ label.quiz-option { cursor: pointer; }
 }
 
 .practice-verification { min-width: 0; padding-top: 12px; border-top: 1px solid var(--practice-border); }
+.practice-solution { min-width: 0; padding-top: 12px; border-top: 1px solid var(--practice-border); }
+.practice-solution summary { cursor: pointer; font-weight: 650; }
+.practice-solution > :not(summary) { margin-top: var(--space-sm); }
+.practice-solution[open] .practice-solution-show,
+.practice-solution:not([open]) .practice-solution-hide { display: none; }
 .practice-output-label { font-weight: 650; margin-bottom: 6px; }
 .practice-check-note { color: var(--muted); font-size: .84rem; margin-top: 6px; }
 .practice-check-result { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--paper); }

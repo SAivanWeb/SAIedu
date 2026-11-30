@@ -1,7 +1,9 @@
 export type Block =
   | { type: 'text' | 'example'; title?: string; text: string }
   | { type: 'code'; title?: string; language: string; code: string }
-  | { type: 'practice'; id: string; title?: string; task: string; starter?: string; check?: PracticeCheck }
+  | { type: 'practice'; id: string; title?: string; task: string; starter?: string; check?: PracticeCheck; solution?: PracticeSolution }
+
+export type PracticeSolution = string | { language: string; code: string; explanation?: string }
 
 export interface PracticeCheck {
   source: 'answer' | 'output'
@@ -152,6 +154,16 @@ function parsePracticeCheck(value: unknown, path: string): PracticeCheck | undef
   }
 }
 
+function parsePracticeSolution(value: unknown, path: string): PracticeSolution | undefined {
+  if (value === undefined || typeof value === 'string') return optional(value, path)
+  const data = object(value, path)
+  return {
+    language: str(data.language, path + '.language'),
+    code: str(data.code, path + '.code'),
+    explanation: optional(data.explanation, path + '.explanation'),
+  }
+}
+
 function block(value: unknown, path: string, practiceIds: Set<string>): Block {
   const data = object(value, path)
   const title = optional(data.title, `${path}.title`)
@@ -163,7 +175,8 @@ function block(value: unknown, path: string, practiceIds: Set<string>): Block {
       return { type: 'code', title, language: str(data.language, `${path}.language`), code: str(data.code, `${path}.code`) }
     case 'practice':
       return { type: 'practice', title, id: id(data.id, `${path}.id`, practiceIds),
-        task: str(data.task, `${path}.task`), starter: optional(data.starter, `${path}.starter`), check: parsePracticeCheck(data.check, path + '.check') }
+        task: str(data.task, `${path}.task`), starter: optional(data.starter, `${path}.starter`),
+        check: parsePracticeCheck(data.check, path + '.check'), solution: parsePracticeSolution(data.solution, path + '.solution') }
     default:
       return invalid(`${path}.type`, 'допустимы text, example, code и practice')
   }

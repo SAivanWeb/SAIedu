@@ -735,6 +735,23 @@ function countLessons(count: number) {
                       :output="selected.answers[lesson.id + '/' + block.id + '/output'] ?? ''"
                       :status="answerFeedback[lesson.id + '/' + block.id + '/output']"
                       @output="updateAnswer(lesson!.id + '/' + block.id + '/output', $event)" />
+                    <details v-if="block.solution" :key="selected.course.id + '/' + lesson.id + '/' + block.id"
+                      class="practice-solution">
+                      <summary>
+                        <span class="practice-solution-show">Показать ответ</span>
+                        <span class="practice-solution-hide">Скрыть ответ</span>
+                      </summary>
+                      <p v-if="typeof block.solution === 'string'" class="multiline">{{ block.solution }}</p>
+                      <template v-else>
+                        <div class="block-code">
+                          <div class="code-language">
+                            <span>{{ block.solution.language }}</span>
+                          </div>
+                          <pre tabindex="0"><code>{{ block.solution.code }}</code></pre>
+                        </div>
+                        <p v-if="block.solution.explanation" class="multiline">{{ block.solution.explanation }}</p>
+                      </template>
+                    </details>
                   </div>
                 </template>
               </div>
