@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { NButton, NCollapse, NCollapseItem, NConfigProvider, NInput, NModal, NProgress, NPopover, NTooltip, NDrawer, NDrawerContent, createDiscreteApi, darkTheme, ruRU, dateRuRU, type NotificationReactive } from 'naive-ui'
+import { computed, defineAsyncComponent, h, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { NButton, NCollapse, NCollapseItem, NConfigProvider, NModal, NProgress, NPopover, NTooltip, NDrawer, NDrawerContent, createDiscreteApi, darkTheme, ruRU, dateRuRU, type NotificationReactive } from 'naive-ui'
 import { isComplete, lessonsOf, parseCourse, percentage, stepKey, stepsOf, type CourseStep, type Entry, type QuizAnswers } from './course'
 import CourseProgram from './CourseProgram.vue'
 import KnowledgeQuiz from './KnowledgeQuiz.vue'
+import LessonExample from './LessonExample.vue'
 import PracticeVerification from './PracticeVerification.vue'
 import { readLibrary, writeLibrary, type LibraryChange } from './storage'
+
+const PracticeEditor = defineAsyncComponent(() => import('./PracticeEditor.vue'))
 
 const theme = {
   common: {
@@ -706,7 +709,8 @@ function countLessons(count: number) {
               <h2>{{ section.title }}</h2>
               <div v-for="(block, blockIndex) in section.blocks" :key="blockIndex" class="block" :class="'block-' + block.type">
                 <h3 v-if="block.title || block.type === 'practice' || block.type === 'example'">{{ block.title || (block.type === 'practice' ? 'Практика' : 'Пример') }}</h3>
-                <p v-if="block.type === 'text' || block.type === 'example'" class="multiline">{{ block.text }}</p>
+                <p v-if="block.type === 'text'" class="multiline">{{ block.text }}</p>
+                <LessonExample v-else-if="block.type === 'example'" :text="block.text" />
                 <template v-else-if="block.type === 'code'">
                   <div class="code-language">
                     <span>{{ block.language }}</span>
@@ -719,9 +723,10 @@ function countLessons(count: number) {
                   <div class="practice-body">
                     <p class="multiline">{{ block.task }}</p>
                     <div class="practice-editor">
-                      <NInput type="textarea" :input-props="{ 'aria-label': block.title || 'Ответ на задание' }"
+                      <PracticeEditor :key="selected.course.id + '/' + lesson.id + '/' + block.id"
+                        :label="block.title || 'Ответ на задание'"
+                        :language="block.language ?? (typeof block.solution === 'object' ? block.solution.language : undefined)"
                         :value="selected.answers[lesson.id + '/' + block.id] ?? block.starter ?? ''"
-                        :autosize="{ minRows: 3, maxRows: 16 }" placeholder="Напиши свой ответ"
                         @update:value="updateAnswer(lesson!.id + '/' + block.id, $event)" />
                       <div class="practice-actions">
                         <NButton size="small" secondary :disabled="!(selected.answers[lesson.id + '/' + block.id] ?? block.starter)"

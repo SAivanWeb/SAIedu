@@ -1,7 +1,7 @@
 export type Block =
   | { type: 'text' | 'example'; title?: string; text: string }
   | { type: 'code'; title?: string; language: string; code: string }
-  | { type: 'practice'; id: string; title?: string; task: string; starter?: string; check?: PracticeCheck; solution?: PracticeSolution }
+  | { type: 'practice'; id: string; title?: string; task: string; language?: string; starter?: string; check?: PracticeCheck; solution?: PracticeSolution }
 
 export type PracticeSolution = string | { language: string; code: string; explanation?: string }
 
@@ -175,7 +175,7 @@ function block(value: unknown, path: string, practiceIds: Set<string>): Block {
       return { type: 'code', title, language: str(data.language, `${path}.language`), code: str(data.code, `${path}.code`) }
     case 'practice':
       return { type: 'practice', title, id: id(data.id, `${path}.id`, practiceIds),
-        task: str(data.task, `${path}.task`), starter: optional(data.starter, `${path}.starter`),
+        task: str(data.task, `${path}.task`), language: optional(data.language, `${path}.language`), starter: optional(data.starter, `${path}.starter`),
         check: parsePracticeCheck(data.check, path + '.check'), solution: parsePracticeSolution(data.solution, path + '.solution') }
     default:
       return invalid(`${path}.type`, 'допустимы text, example, code и practice')
